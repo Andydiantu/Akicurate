@@ -1,0 +1,14 @@
+pandas
+hl7==0.4.5
+pydantic
+pytest
+ruff==0.9.4
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+pytest-asyncio
+httpx
+sortedcontainers
+uvloop
+prometheus_async
+prometheus_client
+aiohttp

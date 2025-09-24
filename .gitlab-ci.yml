@@ -1,0 +1,63 @@
+default:
+  image: python:3.12.3
+  tags:
+    - shared
+
+# Global cache configuration
+cache:
+  key:
+    files:
+      - requirements.txt
+  paths:
+    - .cache/pip
+    - venv
+
+# Define the three phases of the pipeline
+stages:
+  - install
+  - format
+  - lint
+  - test
+
+# Install Job
+install_dependencies:
+  stage: install
+  script:
+    - python -m venv venv
+    - source venv/bin/activate
+    - python -m pip install --upgrade pip
+    - pip install -r requirements.txt
+  artifacts:
+    paths:
+      - venv
+    expire_in: 1 week
+
+# Format Job
+format:
+  stage: format
+  script:
+    - echo "Current branch:$CI_COMMIT_BRANCH"
+    - source venv/bin/activate
+    - ruff format .
+  dependencies:
+    - install_dependencies
+
+# Lint Job
+lint:
+  stage: lint
+  script:
+    - source venv/bin/activate
+    - ruff check .
+  dependencies:
+    - install_dependencies
+
+
+# Test Job
+test:
+  stage: test
+  script:
+    - source venv/bin/activate
+    - pytest tests/test*.py --maxfail=1 --disable-warnings -v
+  dependencies:
+    - install_dependencies
+
